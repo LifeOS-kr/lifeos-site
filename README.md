@@ -13,7 +13,8 @@
 | `/lifeos/lifeos-demo/` | 인터뷰 코파일럿 데모 (자료수집→인물진단→질문지) |
 | `/lifecareos/` | Life CareOS — Private AI 돌봄 운영체제 소개 |
 | `/lifecareos/app.html` | Life CareOS 운영 콘솔 데모 |
-| `/mzz/` | **영서전 · MZZ** — 젊은 세대의 진행형 자서전 모바일 앱(PWA) MVP. 질문 카드 → 사진 → 30초 말하기 → AI 정리 → egg nest → Hatch(챕터·책). 기록은 기기(IndexedDB)에만 저장 |
+
+> 그 밖의 프로젝트·데모(영서전 MZZ, Pet Lifebook, BriefOS 등)는 [`LifeOS-kr/projects`](https://github.com/LifeOS-kr/projects) → https://lifeos-kr.github.io/projects/ 에서 관리합니다.
 
 ## 배포 (GitHub Pages)
 
