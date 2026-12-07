@@ -14,6 +14,8 @@
 | `/lifecareos/` | Life CareOS — Private AI 돌봄 운영체제 소개 |
 | `/lifecareos/app.html` | Life CareOS 운영 콘솔 데모 |
 
+> 그 밖의 프로젝트·데모(영서전 MZZ, Pet Lifebook, BriefOS 등)는 [`LifeOS-kr/projects`](https://github.com/LifeOS-kr/projects) → https://lifeos-kr.github.io/projects/ 에서 관리합니다.
+
 ## 배포 (GitHub Pages)
 
 1. Settings → Pages → Source: **Deploy from a branch**, Branch: `main` / `(root)`
