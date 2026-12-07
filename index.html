@@ -105,12 +105,18 @@ th{background:#e4efed;font-size:13.5px;color:var(--ink2)}
 footer{padding:48px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink3)}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 @media (max-width:1120px){nav.menu{display:none}}
+@media (max-width:420px){header.nav .logo b{display:none}}
+@media (max-width:360px){header.nav .btn{padding:7px 9px;font-size:12.5px}header.nav .wrap{padding:0 10px}}
 @media (max-width:900px){
   nav.menu{display:none}
   .hero-grid,.demo{grid-template-columns:1fr}
   .g3,.g4,.modules,.road{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){
+  header.nav .wrap{padding:0 14px}
+  header.nav .btn{padding:8px 12px;font-size:13px}
+  header.nav .wrap>div{gap:6px!important}
+  .hero{padding:56px 0 72px}
   section{padding:72px 0}
   .g2,.g3,.g4,.modules,.road{grid-template-columns:1fr}
   .hide-sm{display:none}
@@ -131,7 +137,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <a href="#products-os">제품</a>
       <a href="#roadmap">로드맵</a>
     </nav>
-    <div style="display:flex;gap:8px"><a class="btn ghost hide-sm" href="https://blog.naver.com/life_os" target="_blank" rel="noopener">블로그</a><a class="btn ghost hide-sm" href="demo/">데모 열기</a><a class="btn" href="#contact">도입 문의</a></div>
+    <div style="display:flex;gap:8px"><a class="btn ghost" href="https://blog.naver.com/life_os" target="_blank" rel="noopener">블로그</a><a class="btn ghost" href="demo/">데모 열기</a><a class="btn" href="#contact">도입 문의</a></div>
   </div>
 </header>
 
