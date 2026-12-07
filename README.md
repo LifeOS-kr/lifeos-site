@@ -1,12 +1,14 @@
 # LifeOS 공식 홈페이지
 
-🌐 https://www.lifeos.ai.kr
+🌐 https://www.lifeos.ai.kr · 문의 tivikid@naver.com
 
 생애 기반 맞춤형 시니어 케어 플랫폼 **LifeOS** 의 공식 홈페이지입니다.
 
 | 경로 | 내용 |
 |---|---|
 | `/` ([index.html](index.html)) | 공식 홈페이지 — 멀티모달 입력기 · 인물 매트릭스→질문지 초안 · 질문뱅크 · 4채널 인터뷰(대면/비대면/돌봄로봇/카톡) · 회상 자서전 + 복지관용 프로파일 · 질문뱅크 업데이트 |
+| `/demo/` | **LifeOS Profile 데모** — 대시보드 · 멀티모달 입력 · 인물 매트릭스→질문지 · 인터뷰 추출 · 검수 · LifeOS Profile · 생애돌봄데이터 연동 · 질문뱅크 · 회상 자서전 (예시 데이터) |
+| `/assets/` | 로고(LifeOS, 당신 삶의 이야기) · 파비콘 |
 | `/lifeos/` | LifeOS — 자서전 집필 지원 OS 소개 |
 | `/lifeos/lifeos-demo/` | 인터뷰 코파일럿 데모 (자료수집→인물진단→질문지) |
 | `/lifecareos/` | Life CareOS — Private AI 돌봄 운영체제 소개 |

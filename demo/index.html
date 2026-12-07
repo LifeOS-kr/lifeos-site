@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeOS 데모 — Profile · 생애돌봄데이터 연동</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{
+  --navy:#0d2152; --ink:#1d2a3a; --ink2:#4a5868; --sub:#7b8794; --line:#e3e8ee; --bg:#f3f6f9; --panel:#fff;
+  --teal:#0a9396; --teal-d:#06686b; --teal-l:#e0f4f3; --blue:#1769e8; --blue-l:#e6efff;
+  --amber:#c27a12; --amber-l:#fcf1de; --red:#c23b3b; --red-l:#fbe7e7; --grey-l:#eef1f4;
+  --grad:linear-gradient(90deg,#1769e8,#12c3a0);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* shell */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;height:60px;padding:0 24px;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;font-size:18px}
+.brand img{width:34px;height:34px}
+.brand small{font-weight:600;color:var(--sub);font-size:13px}
+.sp{flex:1}
+.org{font-size:13px;color:var(--sub)}.org b{color:var(--ink)}
+.demo-flag{font-size:12px;font-weight:700;background:var(--amber-l);color:var(--amber);padding:3px 10px;border-radius:999px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 24px 12px;max-width:1240px;margin:0 auto;scrollbar-width:thin}
+.tab{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:8px 15px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.tab .n{display:inline-block;min-width:18px;font-size:11px;font-weight:800;margin-right:4px;color:var(--sub)}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab[aria-selected="true"] .n{color:#7fe3cf}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 80px}
+.view{display:none}.view.on{display:block}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 18px}
+.head h1{font-size:22px;margin:0;letter-spacing:-.02em;color:var(--navy)}
+.head p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h3{margin:0 0 10px;font-size:15.5px;color:var(--navy)}
+.grid{display:grid;gap:16px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.side{grid-template-columns:minmax(0,1fr) 380px}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;min-height:38px}
+.btn.t{background:var(--teal)}
+.btn.g{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.sm{padding:5px 11px;font-size:12.5px;min-height:30px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--sub);font-size:13px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--grey-l);color:var(--ink2);white-space:nowrap}
+.p-teal{background:var(--teal-l);color:var(--teal-d)}.p-blue{background:var(--blue-l);color:var(--blue)}
+.p-amber{background:var(--amber-l);color:var(--amber)}.p-red{background:var(--red-l);color:var(--red)}
+.stat .v{font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.2}
+.stat .l{font-size:13px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12.5px;color:var(--sub);font-weight:700;background:#f8fafc}
+tr.click{cursor:pointer}tr.click:hover td{background:#f7fbff}
+.scroll{overflow-x:auto}
+.steps{display:flex;gap:4px;align-items:center}
+.steps i{display:block;width:22px;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--teal)}
+.note{background:#f8fafc;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--ink2)}
+/* input */
+.drop{border:2px dashed #b9c6d4;border-radius:14px;padding:26px;text-align:center;background:#fafcff}
+.drop.over{border-color:var(--blue);background:var(--blue-l)}
+.files{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.files li{display:flex;gap:10px;align-items:center;font-size:13.5px;background:#f8fafc;border-radius:8px;padding:7px 10px}
+.files li .k{flex:none;width:44px;font-size:11px;font-weight:800;text-align:center;border-radius:6px;padding:2px 0;background:var(--blue-l);color:var(--blue)}
+.files li .s{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+.pipe{display:grid;gap:8px}
+.pipe div{display:flex;align-items:center;gap:10px;font-size:14px}
+.pipe b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--line);color:#fff}
+.pipe .done b{background:var(--teal)}.pipe .run b{background:var(--blue)}
+.tl{display:grid;gap:8px}
+.tl .r{display:grid;grid-template-columns:78px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.tl .bar{height:14px;border-radius:7px;background:var(--grad)}
+.tl .gap .bar{background:repeating-linear-gradient(45deg,#f3c5c5 0 6px,#fbe7e7 6px 12px);width:100%!important}
+/* matrix */
+.mx{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:6px}
+.mx .h{font-size:12.5px;font-weight:800;color:var(--ink2);padding:6px 4px;text-align:center}
+.mx .rh{font-size:13px;font-weight:700;color:var(--navy);display:flex;flex-direction:column;justify-content:center;padding:6px}
+.mx .rh small{font-weight:500;color:var(--sub);font-size:11.5px}
+.cell{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;min-height:74px;font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:3px}
+.cell .c{font-weight:800;font-size:13px;color:var(--teal-d)}
+.cell.empty{background:repeating-linear-gradient(45deg,#fff 0 8px,#fff6ea 8px 16px);border-color:#f0cf9c}
+.cell.empty .c{color:var(--amber)}
+.cell.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.cell.pick{outline:2px solid var(--amber);outline-offset:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:34px}
+.chip[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d);font-weight:700}
+.qlist{margin:0;padding-left:20px}.qlist li{margin:0 0 10px}
+.qlist .src{display:block;font-size:12px;color:var(--sub)}
+.kakao{background:#b2c7d9;border-radius:12px;padding:14px;display:grid;gap:8px}
+.bub{background:#fee500;border-radius:4px 14px 14px 14px;padding:10px 12px;max-width:92%;font-size:14px}
+.bub .ph{display:block;height:70px;border-radius:8px;margin-bottom:6px;background:linear-gradient(135deg,#d9c7a7,#a98e67);position:relative}
+.bub .ph::after{content:"본인 사진";position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;font-weight:700}
+.robot{background:#0d2152;color:#e7f0ff;border-radius:12px;padding:14px;display:grid;gap:8px;font-size:14px}
+.robot .rb{background:#1c3570;border-radius:10px;padding:8px 12px}
+/* interview */
+.tx{display:grid;gap:8px;max-height:440px;overflow:auto;padding-right:4px}
+.ln{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;font-size:14px;opacity:.25;transition:opacity .3s}
+.ln.on{opacity:1}
+.ln .who{font-size:12px;font-weight:800;color:var(--sub);padding-top:2px}
+.ln.e .who{color:var(--teal-d)}
+.ln mark{background:#fff1c9;border-radius:3px;padding:0 2px}
+.ex{display:grid;gap:8px}
+.exi{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:9px 12px;font-size:13.5px;background:#fff;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.exi{animation:none}.ln{transition:none}}
+/* review */
+.rv{display:grid;gap:12px}
+.ri{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}
+.ri q{display:block;font-size:14.5px;color:var(--ink);quotes:"“" "”"}
+.ri .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ri .val{font-weight:700;color:var(--navy);margin-top:6px}
+.ri .acts{display:grid;gap:6px;align-content:start}
+.dec{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;min-height:32px}
+.dec[aria-pressed="true"][data-d="apply"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.dec[aria-pressed="true"][data-d="check"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.dec[aria-pressed="true"][data-d="none"]{background:var(--ink2);border-color:var(--ink2);color:#fff}
+.dec[aria-pressed="true"][data-d="private"]{background:var(--red);border-color:var(--red);color:#fff}
+/* profile */
+.pf{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:860px}
+.pf-h{background:var(--navy);color:#fff;padding:20px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pf-h .av{width:58px;height:58px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:22px}
+.pf-h h2{margin:0;font-size:21px}
+.pf-h .m{font-size:13px;color:#b9c8e6}
+.pf-b{padding:20px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.pf-s h4{margin:0 0 6px;font-size:13px;color:var(--teal-d);letter-spacing:.02em}
+.pf-s ul{margin:0;padding-left:18px;font-size:14px}.pf-s li{margin-bottom:4px}
+.pf-s li small{color:var(--sub)}
+.pf-key{grid-column:1/-1;background:var(--teal-l);border-radius:12px;padding:12px 16px}
+.pf-f{border-top:1px solid var(--line);padding:12px 24px;display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub)}
+/* integration */
+.tg{display:grid;gap:10px}
+.tgi{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;text-align:left;display:grid;gap:4px}
+.tgi.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.tgi .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--navy);font-size:14.5px}
+.tgi .d{font-size:12.5px;color:var(--sub)}
+.consent{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin:8px 0 12px}
+.consent label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px}
+.consent input{width:18px;height:18px;accent-color:var(--teal)}
+pre{margin:0;background:#0f1b33;color:#cfe3ff;border-radius:10px;padding:14px;font-size:12.5px;line-height:1.55;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-all}
+.log{list-style:none;margin:0;padding:0;font-size:13px;display:grid;gap:6px;max-height:220px;overflow:auto}
+.log li{display:flex;gap:8px;align-items:baseline}
+.log time{flex:none;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.diff{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:14px}
+.diff>.pill,.diff>div{justify-self:start}
+.diff .src{font-size:12px;color:var(--sub)}
+.diff .add{background:#e7f7ee;border-radius:6px;padding:4px 8px}
+.diff .chg{background:#fff6e0;border-radius:6px;padding:4px 8px}
+/* bank */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input,.tools select{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;font-size:16px;background:#fff}
+.tools input{flex:1;min-width:200px}
+.rate{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rate span{display:block;height:6px;border-radius:3px;background:var(--teal)}
+.rate.low span{background:var(--amber)}
+/* memoir */
+.book{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+.toc{display:grid;gap:6px;align-content:start}
+.toc button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14px}
+.toc button[aria-pressed="true"]{border-color:var(--amber);background:#fff8ec;font-weight:700}
+.page{background:#fffdf8;border:1px solid #efe3cc;border-radius:12px;padding:28px 32px;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:16px;line-height:1.95;color:#3b2a1c}
+.page h2{font-size:22px;margin:0 0 4px;color:#7a3e18}
+.page .ep{color:#9b7a5c;font-size:13.5px;margin-bottom:16px;font-family:inherit}
+.page .hid{background:#efe7da;color:#efe7da;border-radius:3px;user-select:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.on{opacity:1}
+@media (max-width:980px){.side,.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.side>*:last-child{grid-column:1/-1}.book{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .bar{padding:0 14px}.tabs{padding:8px 14px 10px}main{padding:16px 14px 60px}
+  .org,.brand small{display:none}
+  .c2,.c3,.c4,.side,.pf-b{grid-template-columns:1fr}
+  .mx{grid-template-columns:72px repeat(4,minmax(110px,1fr));overflow-x:auto}
+  .mxw{overflow-x:auto}.mx{min-width:560px}
+  .ri{grid-template-columns:1fr}.ri .acts{grid-template-columns:repeat(2,1fr)}
+  .page{padding:20px}
+}
+@media print{.top,.noprint,.toast{display:none!important}body{background:#fff}main{padding:0}.view{display:none!important}#v-profile{display:block!important}.pf{border:0;max-width:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../" title="LifeOS 홈페이지로"><img src="../assets/mark.png" alt="">LifeOS <small>Profile 데모</small></a>
+    <span class="sp"></span>
+    <span class="demo-flag">예시 데이터</span>
+    <span class="org">○○노인복지관 · <b>사회복지사 이지은</b></span>
+    <button class="btn g sm" id="reset" title="데모 처음 상태로">처음부터</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="데모 단계" id="tabs"></nav>
+</header>
+
+<main>
+<!-- 1 DASHBOARD -->
+<section class="view" id="v-dash">
+  <div class="head"><div><h1>기관 대시보드</h1><p>회상 워크숍 A반 · 2027년 1월 · 참여 어르신 5명</p></div>
+    <button class="btn t" data-go="input">한복순 님 자료 입력 시작 →</button></div>
+  <div class="grid c4" id="dashStats"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>참여 어르신 진행 현황</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>어르신(가명)</th><th>나이</th><th>인터뷰 채널</th><th>진행 단계</th><th>단계</th><th>프로파일</th></tr></thead>
+      <tbody id="elderRows"></tbody>
+    </table></div>
+    <p class="muted" style="margin:10px 0 0">행을 누르면 해당 단계로 이동합니다. 이 데모는 <b>한복순(가명, 82세)</b> 님을 따라갑니다.</p>
+  </div>
+  <div class="grid c3" style="margin-top:16px">
+    <div class="card"><h3>오늘 할 일</h3><ul style="margin:0;padding-left:18px;font-size:14px" id="todo"></ul></div>
+    <div class="card"><h3>돌봄로봇 · AI 안부 수신</h3><p style="margin:0;font-size:14px">새 대화 요약 <b id="inCount">2</b>건이 프로파일 갱신 제안을 기다립니다.</p><button class="btn g sm" style="margin-top:10px" data-go="sync">연동 화면에서 보기</button></div>
+    <div class="card"><h3>질문뱅크 v<span class="bankVer">1.3</span></h3><p style="margin:0;font-size:14px">이번 달 개선 제안 <b id="bankSug">3</b>건 · 질문 <b id="bankCount">0</b>개</p><button class="btn g sm" style="margin-top:10px" data-go="bank">질문뱅크 열기</button></div>
+  </div>
+</section>
+
+<!-- 2 INPUT -->
+<section class="view" id="v-input">
+  <div class="head"><div><h1>멀티모달 입력기</h1><p>사진·영상·음성·문서·카톡 대화를 폴더째 올리면 시간순으로 정리하고 비어 있는 시기를 찾습니다.</p></div></div>
+  <div class="grid side">
+    <div class="grid" style="gap:16px">
+      <div class="card">
+        <div class="drop" id="drop">
+          <p style="margin:0 0 8px;font-weight:700;color:var(--navy)">파일이나 폴더를 여기에 끌어다 놓으세요</p>
+          <p class="muted" style="margin:0 0 14px">사진 · 영상 · 음성(mp3, m4a) · PDF · 카톡 대화 내보내기(.txt) · 손글씨 스캔</p>
+          <label class="btn g" style="display:inline-block">파일 선택<input type="file" id="file" multiple hidden></label>
+          <button class="btn" id="sample">예시 자료 불러오기</button>
+        </div>
+        <ul class="files" id="files"></ul>
+      </div>
+      <div class="card"><h3>생애 시기별 자료 분포</h3><div class="tl" id="timeline"><p class="muted" style="margin:0">자료를 불러오면 시기별 분포가 표시됩니다.</p></div></div>
+    </div>
+    <div class="grid" style="gap:16px;align-content:start">
+      <div class="card"><h3>AI 정리 과정</h3><div class="pipe" id="pipe"></div></div>
+      <div class="card" id="gapCard" hidden>
+        <h3>결측 시기 · 가족에게 보낼 요청</h3>
+        <p style="margin:0 0 8px;font-size:14px"><span class="pill p-red">1962~1975</span> 결혼 후 서울 정착기 자료가 없습니다.</p>
+        <div class="note" id="reqMsg">따님께: 어머님 결혼 후 처음 서울에 오셨을 때(1960~70년대) 사진이나 편지가 있으면 올려 주세요. 신혼집, 첫 직장, 아이들 어릴 때 사진이면 좋습니다.</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="copyReq">문구 복사</button><button class="btn t sm" data-go="matrix">인물 매트릭스로 →</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 MATRIX -->
+<section class="view" id="v-matrix">
+  <div class="head"><div><h1>인물 매트릭스 → 질문지 초안</h1><p>생애단계 × 돌봄정보 4범주. 빗금 칸은 아직 모르는 ‘빈자리’입니다. 칸을 눌러 내용을 보고, 질문지에 넣을 빈자리를 고르세요.</p></div></div>
+  <div class="grid side">
+    <div class="card">
+      <div class="mxw"><div class="mx" id="mx"></div></div>
+      <div class="note" style="margin-top:12px" id="cellInfo">칸을 누르면 지금까지 알려진 내용과 근거 자료가 여기에 표시됩니다.</div>
+    </div>
+    <div class="card">
+      <h3>질문지 초안</h3>
+      <p class="muted" style="margin:0 0 6px">인터뷰 채널</p>
+      <div class="chips" id="chan"></div>
+      <p class="muted" style="margin:12px 0 6px">선택한 빈자리 <b id="pickN">0</b>칸 · 질문뱅크에서 추천</p>
+      <div id="qdraft"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn g sm" id="regen">다른 질문으로</button><button class="btn t sm" data-go="interview">이 질문지로 인터뷰 →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 INTERVIEW -->
+<section class="view" id="v-interview">
+  <div class="head"><div><h1>인터뷰 · 실시간 전사와 돌봄정보 추출</h1><p>3회기 “지금, 그리고 남기고 싶은 것” · 대면 · 녹음 동의 완료</p></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="play">▶ 인터뷰 재생</button><button class="btn g" id="skip">끝까지</button></div></div>
+  <div class="grid side">
+    <div class="card"><h3>전사 (자동)</h3><div class="tx" id="tx"></div></div>
+    <div class="card"><h3>추출된 돌봄정보 <span class="pill p-teal" id="exN">0</span></h3><div class="ex" id="ex"><p class="muted" style="margin:0">재생하면 AI가 돌봄에 쓸 수 있는 진술을 찾아 원문과 함께 표시합니다.</p></div>
+      <button class="btn t" style="margin-top:12px;width:100%" data-go="review" id="toReview" disabled>검수 대기열로 보내기 →</button></div>
+  </div>
+</section>
+
+<!-- 5 REVIEW -->
+<section class="view" id="v-review">
+  <div class="head"><div><h1>검수</h1><p>AI 추출 결과를 원문과 대조해 4단계로 분류합니다. ‘즉시 반영’된 정보만 프로파일에 들어갑니다.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="autoRev">추천대로 분류</button><button class="btn t" data-go="profile">프로파일 보기 →</button></div></div>
+  <div class="grid c4" id="revStats" style="margin-bottom:16px"></div>
+  <div class="rv" id="rv"></div>
+</section>
+
+<!-- 6 PROFILE -->
+<section class="view" id="v-profile">
+  <div class="head noprint"><div><h1>LifeOS Profile · 1장 요약</h1><p>검수를 통과한 정보만, 현재형으로, 원문 근거와 함께.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="print">인쇄 · PDF</button><button class="btn t" data-go="sync">돌봄데이터 연동 →</button></div></div>
+  <div class="pf" id="pf"></div>
+</section>
+
+<!-- 7 SYNC -->
+<section class="view" id="v-sync">
+  <div class="head"><div><h1>생애돌봄데이터 연동</h1><p>동의한 범위만 내보내고, 돌봄 현장에서 새로 알게 된 이야기는 담당자 확인 후 프로파일에 되돌려 받습니다.</p></div></div>
+  <div class="grid side">
+    <div class="grid" style="gap:16px;align-content:start">
+      <div class="card">
+        <h3>내보내기 대상</h3>
+        <div class="tg" id="targets"></div>
+      </div>
+      <div class="card">
+        <h3>받은 정보 → 프로파일 갱신 제안</h3>
+        <div class="grid" style="gap:10px" id="inbound"></div>
+      </div>
+    </div>
+    <div class="grid" style="gap:16px;align-content:start">
+      <div class="card">
+        <h3 id="tgTitle">대상</h3>
+        <p class="muted" style="margin:0">이 대상과 공유할 항목 (목적별 선택 동의)</p>
+        <div class="consent" id="consent"></div>
+        <pre id="payload"></pre>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn t" id="send">내보내기 (시뮬레이션)</button><button class="btn g" id="copyPay">복사</button></div>
+      </div>
+      <div class="card"><h3>연동 기록</h3><ul class="log" id="log"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 BANK -->
+<section class="view" id="v-bank">
+  <div class="head"><div><h1>질문뱅크 <span class="pill p-blue">v<span class="bankVer">1.3</span></span></h1><p>인터뷰마다 어떤 질문이 이야기를 열었는지 기록해 질문을 계속 다듬습니다.</p></div></div>
+  <div class="grid side">
+    <div class="card">
+      <div class="tools">
+        <input id="bq" type="search" placeholder="질문 검색 (예: 노래, 호칭)" aria-label="질문 검색">
+        <select id="bt" aria-label="회기 주제"><option value="">모든 회기</option><option>그 시절, 나</option><option>일하며 살아온 날들</option><option>지금, 남기고 싶은 것</option></select>
+        <select id="bc" aria-label="범주"><option value="">모든 범주</option><option>취향·활동</option><option>관계</option><option>강점</option><option>지원 욕구</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>질문</th><th>회기</th><th>범주</th><th>매개</th><th style="text-align:right">사용</th><th>이야기 열림</th></tr></thead><tbody id="bankRows"></tbody></table></div>
+    </div>
+    <div class="card"><h3>업데이트 제안</h3><div class="grid" style="gap:10px" id="sug"></div></div>
+  </div>
+</section>
+
+<!-- 9 MEMOIR -->
+<section class="view" id="v-memoir">
+  <div class="head"><div><h1>회상 자서전</h1><p>같은 구술에서 만든 두 번째 결과물 — 어르신과 가족이 소장하는 생애기록집</p></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><img src="../assets/logo-story.png" alt="당신 삶의 이야기" style="height:46px">
+    <div class="chips" id="pub"><button class="chip" aria-pressed="true" data-v="public">가족 공개본</button><button class="chip" aria-pressed="false" data-v="private">본인 보관본</button></div></div></div>
+  <div class="book">
+    <div class="toc" id="toc"></div>
+    <article class="page" id="page"></article>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
+const now = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+
+/* ---------- data ---------- */
+const TABS = [["dash","대시보드"],["input","멀티모달 입력"],["matrix","인물 매트릭스·질문지"],["interview","인터뷰"],["review","검수"],["profile","LifeOS Profile"],["sync","생애돌봄데이터 연동"],["bank","질문뱅크"],["memoir","회상 자서전"]];
+const STAGES = ["자료 수집","인물 매트릭스","인터뷰","검수","프로파일 발행"];
+const ELDERS = [
+  {n:"한복순",a:82,ch:"대면 워크숍",st:2,go:"input",me:1},
+  {n:"김덕수",a:79,ch:"비대면(전화)",st:3,go:"review"},
+  {n:"이말례",a:85,ch:"대면 워크숍",st:1,go:"matrix"},
+  {n:"최순남",a:77,ch:"카톡(가족)",st:4,go:"profile"},
+  {n:"오영길",a:81,ch:"돌봄로봇",st:4,go:"sync"}
+];
+const CATS = ["취향·활동","관계","강점","지원 욕구"];
+const LIFE = [["유년","1945~1960"],["청년","1960~1975"],["중장년","1975~2005"],["지금","2005~"]];
+/* matrix: known facts per [life][cat] */
+const MX = {
+  "0-0":["노래 ‘고향의 봄’을 좋아함 (사진 속 학예회)"],"0-1":["4남매 맏딸, 동생들을 업어 키움"],"0-2":[],"0-3":[],
+  "1-0":[],"1-1":[],"1-2":[],"1-3":[],
+  "2-0":["시장 국수집 22년 운영"],"2-1":["단골손님들과 계모임"],"2-2":["“손이 빨라 하루 300그릇도 말았다”"],"2-3":[],
+  "3-0":["복지관 노래교실 주 1회"],"3-1":["딸과 주 2회 통화"],"3-2":[],"3-3":["무릎 수술(2024) — 상담기록"]
+};
+const SRC = {"0-0":"사진 1958 학예회","0-1":"가족 카톡","2-0":"상담기록 · 사진 1984","2-1":"카톡 사진","2-2":"1회기 구술","3-0":"기관 전산","3-1":"가족 카톡","3-3":"상담기록 PDF"};
+const BANK = [
+  {q:"어릴 때 가장 좋아하던 노래를 한 소절 불러 주실 수 있을까요?",t:"그 시절, 나",c:"취향·활동",m:"노래",u:41,r:86,lf:0},
+  {q:"그 시절 동네에서 제일 친했던 사람은 누구였나요?",t:"그 시절, 나",c:"관계",m:"회상카드",u:37,r:72,lf:0},
+  {q:"어렸을 때 칭찬을 가장 많이 들은 일은 무엇이었나요?",t:"그 시절, 나",c:"강점",m:"—",u:29,r:64,lf:0},
+  {q:"어릴 때 아프거나 힘들 때 누가 어떻게 돌봐 주셨나요?",t:"그 시절, 나",c:"지원 욕구",m:"—",u:12,r:38,lf:0},
+  {q:"처음 서울에 오셨을 때 어디에서 사셨어요? 그 집이 기억나세요?",t:"일하며 살아온 날들",c:"취향·활동",m:"옛 사진",u:22,r:81,lf:1},
+  {q:"결혼하고 나서 가장 의지가 되었던 사람은 누구였나요?",t:"일하며 살아온 날들",c:"관계",m:"사진",u:31,r:69,lf:1},
+  {q:"힘든 고비를 어떻게 넘기셨어요?",t:"일하며 살아온 날들",c:"강점",m:"—",u:44,r:77,lf:1},
+  {q:"그 무렵 몸이 고단할 때는 어떻게 쉬셨어요?",t:"일하며 살아온 날들",c:"지원 욕구",m:"—",u:9,r:31,lf:1},
+  {q:"일하면서 지금까지도 자랑스러운 일은 무엇인가요?",t:"일하며 살아온 날들",c:"강점",m:"회상카드",u:52,r:83,lf:2},
+  {q:"가게(일터)에서 어떤 호칭으로 불리셨나요? 지금은 어떻게 불리고 싶으세요?",t:"일하며 살아온 날들",c:"관계",m:"—",u:26,r:79,lf:2},
+  {q:"그때 익힌 솜씨 중에 지금도 나누고 싶은 것이 있으세요?",t:"지금, 남기고 싶은 것",c:"강점",m:"—",u:33,r:74,lf:3},
+  {q:"누가 도와줄 때 어떻게 해 주면 가장 편하세요?",t:"지금, 남기고 싶은 것",c:"지원 욕구",m:"—",u:48,r:71,lf:3},
+  {q:"몸이 불편할 때 먼저 말해 줬으면 하는 것이 있으세요?",t:"지금, 남기고 싶은 것",c:"지원 욕구",m:"—",u:35,r:58,lf:3},
+  {q:"요즘 누구와 함께 있을 때 마음이 편하세요?",t:"지금, 남기고 싶은 것",c:"관계",m:"—",u:39,r:66,lf:3},
+  {q:"요즘 하루 중 가장 기다려지는 시간은 언제인가요?",t:"지금, 남기고 싶은 것",c:"취향·활동",m:"—",u:46,r:62,lf:3},
+  {q:"건강 상태는 어떠신가요?",t:"지금, 남기고 싶은 것",c:"지원 욕구",m:"—",u:51,r:22,lf:3,id:"weak"}
+];
+const SUGS = [
+  {id:"s1",kind:"표현 수정",why:"‘건강 상태는 어떠신가요?’ — 51회 중 이야기로 이어진 비율 22%. 대부분 “그냥 그렇지”로 끝남.",from:"건강 상태는 어떠신가요?",to:"요즘 몸이 제일 편한 때는 언제고, 제일 힘든 때는 언제세요?"},
+  {id:"s2",kind:"새 질문",why:"3명의 구술에서 ‘호칭’ 이야기가 자발적으로 나옴 → 지원 욕구 범주에 독립 질문으로.",add:{q:"여기서 어떻게 불러 드리면 가장 좋으세요?",t:"지금, 남기고 싶은 것",c:"지원 욕구",m:"—",u:0,r:0,lf:3}},
+  {id:"s3",kind:"매개 추천",why:"청년기 질문에 ‘옛 사진’ 매개를 붙였을 때 열림 81% (없을 때 54%).",tag:"그 무렵 몸이 고단할 때는 어떻게 쉬셨어요?",m:"옛 사진"}
+];
+const TX = [
+  ["진행자","오늘은 요즘 지내시는 이야기를 들어 볼게요. 여기서 어떻게 불러 드리면 제일 좋으세요?"],
+  ["어르신","다들 할머니, 할머니 하는데… <mark>‘복순 씨’ 하고 이름 불러 주면 그게 좋아.</mark> 내가 국수집 할 때도 다 ‘복순 씨’였어.",0],
+  ["진행자","국수집 하실 때 이야기 조금 더 해 주세요."],
+  ["어르신","<mark>지금도 반죽은 내가 제일 잘해.</mark> 여기 요리교실 하면 내가 가르쳐 줄 수도 있지.",1],
+  ["진행자","요즘은 어떤 시간이 제일 기다려지세요?"],
+  ["어르신","노래교실. <mark>근데 같이 가던 정자 언니가 요즘 안 나오니까 나 혼자는 영 못 가겠더라고.</mark>",2],
+  ["진행자","도움 받으실 때 불편한 점은 없으세요?"],
+  ["어르신","무릎 때문에 <mark>계단은 손잡이가 있어야 돼.</mark> 그리고 <mark>목욕 도와준다고 갑자기 옷 만지면 싫어. 미리 말을 해 줘야지.</mark>",3,4],
+  ["진행자","요즘 마음은 어떠세요?"],
+  ["어르신","<mark>저녁에 혼자 있으면 영감 생각이 나.</mark> 그럴 땐 딸한테 전화하면 좀 나아.",5],
+  ["진행자","남기고 싶은 이야기가 있으세요?"],
+  ["어르신","우리 딸이 내 국수 맛을 기억해 주면 좋겠어. <mark>손주들한테 국수 한번 해 먹이고 싶다.</mark>",6]
+];
+const ITEMS = [
+  {q:"‘복순 씨’ 하고 이름 불러 주면 그게 좋아.",cat:"지원 욕구",val:"‘복순 씨’로 불러 드리기 (할머니 호칭 지양)",life:"지금",when:"현재",conf:"직접 표현",lvl:"높음",rec:"apply"},
+  {q:"지금도 반죽은 내가 제일 잘해. 요리교실 하면 내가 가르쳐 줄 수도 있지.",cat:"강점",val:"반죽·국수 솜씨 — 요리 프로그램 보조강사 역할 제안",life:"지금",when:"현재",conf:"직접 표현",lvl:"높음",rec:"apply"},
+  {q:"같이 가던 정자 언니가 요즘 안 나오니까 나 혼자는 영 못 가겠더라고.",cat:"관계",val:"동행이 있어야 활동 참여 — 노래교실 짝 연결",life:"지금",when:"현재",conf:"직접 표현",lvl:"높음",rec:"apply"},
+  {q:"계단은 손잡이가 있어야 돼.",cat:"지원 욕구",val:"계단 이동 시 손잡이 동선 · 엘리베이터 우선",life:"지금",when:"현재",conf:"직접 표현",lvl:"높음",rec:"apply"},
+  {q:"갑자기 옷 만지면 싫어. 미리 말을 해 줘야지.",cat:"지원 욕구",val:"신체 접촉 전 설명과 동의 확인",life:"지금",when:"현재",conf:"직접 표현",lvl:"높음",rec:"apply"},
+  {q:"저녁에 혼자 있으면 영감 생각이 나.",cat:"관계",val:"저녁 시간 정서 지원 필요 가능성 (사별)",life:"지금",when:"현재",conf:"확인 필요",lvl:"중간",rec:"check",sens:1},
+  {q:"손주들한테 국수 한번 해 먹이고 싶다.",cat:"취향·활동",val:"가족 초청 요리 나눔 — 바람",life:"지금",when:"현재",conf:"직접 표현",lvl:"높음",rec:"apply"},
+  {q:"(1회기) 손이 빨라 하루 300그릇도 말았다.",cat:"강점",val:"국수집 22년 운영 — 자부심의 근원",life:"중장년",when:"과거",conf:"직접 표현",lvl:"높음",rec:"apply",pre:1},
+  {q:"(상담기록) 2024 좌측 무릎 인공관절 수술.",cat:"지원 욕구",val:"무릎 수술 이력",life:"지금",when:"과거",conf:"관찰",lvl:"높음",rec:"none",pre:1}
+];
+const DEC = {apply:"즉시 반영",check:"추가 확인",none:"돌봄과 무관",private:"공유 부적절"};
+const TARGETS = [
+  {id:"ssis",t:"사회보장정보시스템 상담기록 서식",d:"기존 전산을 대체하지 않고 서식(HWP/PDF)으로 첨부",f:"form",def:["지원 욕구","관계","강점"]},
+  {id:"crm",t:"기관 사례관리 전산",d:"CSV 내보내기 · 항목별 근거 포함",f:"csv",def:["취향·활동","관계","강점","지원 욕구"]},
+  {id:"plan",t:"개인별 지원계획 (통합돌봄)",d:"돌봄통합지원 개인별 계획의 ‘개인 선호’ 항목",f:"form",def:["지원 욕구","강점"]},
+  {id:"robot",t:"돌봄로봇 · AI 안부서비스",d:"회상 대화 화제 세트(JSON) · 민감정보 제외",f:"json",def:["취향·활동","관계"]},
+  {id:"family",t:"가족 공유 (당신 삶의 이야기)",d:"자서전 공개본과 가족 질문 알림",f:"json",def:["취향·활동","강점"]}
+];
+const SCOPES = ["취향·활동","관계","강점","지원 욕구","민감정보(건강·가족사)"];
+const INBOUND = [
+  {id:"in1",src:"돌봄로봇 대화 요약 · 1/14 19:20",txt:"“정자 언니랑 노래교실 다시 갔어. 둘이 ‘섬집 아기’ 불렀어.”",kind:"add",cat:"취향·활동",val:"노래교실 재참여 (정자 님과 동행) · 애창곡 ‘섬집 아기’"},
+  {id:"in2",src:"담당자 관찰 메모 · 1/16",txt:"요리교실 보조로 반죽 시범. 참여자들 반응 좋음, 본인 표정 밝음.",kind:"chg",cat:"강점",val:"요리 프로그램 보조강사 역할 — 제안 → 시행 중"}
+];
+const CHAP = [
+  {t:"고향의 봄",e:"1945~1960 · 충남 서천",p:["나는 서천 바닷가 마을에서 4남매의 맏딸로 태어났다. 동생 셋을 차례로 업어 키우느라 내 어린 시절의 기억은 늘 등에 업힌 아이의 무게와 함께 있다.","학예회 날 ‘고향의 봄’을 불렀다. 선생님이 목소리가 곱다고 칭찬해 주셨는데, 그 말이 평생 마음에 남았다."],priv:[]},
+  {t:"서울, 빈자리의 시절",e:"1960~1975 · 자료 보강 중",p:["이 장은 따님이 보내 줄 사진과 2회기 이야기로 채워질 예정입니다."],priv:[]},
+  {t:"복순 씨네 국수집",e:"1975~2005 · 서울 망원시장",p:["시장 골목 끝에 국수집을 열었다. 손이 빨라 많은 날은 하루 삼백 그릇도 말았다. 단골들은 나를 ‘복순 씨’라고 불렀다.","장사가 힘들어 문을 닫을까 하던 해도 있었다. [[그해 남편이 쓰러져 병원비가 많이 들었다.]] 그래도 단골들이 계모임을 만들어 가게를 지켜 주었다."],priv:[1]},
+  {t:"지금, 그리고 남기고 싶은 것",e:"2005~ · 복지관에서",p:["요즘은 노래교실 가는 날이 제일 기다려진다. [[저녁에 혼자 있으면 영감 생각이 난다.]]","손주들한테 국수 한번 해 먹이고 싶다. 우리 딸이 내 국수 맛을 기억해 주면 좋겠다."],priv:[0]}
+];
+
+/* ---------- state ---------- */
+const KEY = "lifeos-demo-v1";
+const fresh = () => ({tab:"dash",files:[],piped:false,picks:["1-0","1-1","0-2"],chan:"face",cell:null,qseed:0,played:0,dec:{},target:"ssis",consent:Object.fromEntries(TARGETS.map(t=>[t.id,t.def])),log:[],inb:{},sug:{},ver:3,pver:1,pub:"public",chap:0});
+let S;
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+/* ---------- tabs ---------- */
+$("#tabs").innerHTML = TABS.map(([id,l],i) => `<button class="tab" role="tab" data-tab="${id}" aria-selected="false"><span class="n">${i+1}</span>${l}</button>`).join("");
+function go(id){
+  S.tab = id; save();
+  $$(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-"+id));
+  (R[id]||(()=>{}))();
+  document.querySelector(`.tab[data-tab="${id}"]`).scrollIntoView({inline:"nearest",block:"nearest"});
+  if (location.hash !== "#"+id) history.replaceState(null,"","#"+id);
+  window.scrollTo({top:0});
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-go]"); if (!t) return;
+  go(t.dataset.tab || t.dataset.go);
+});
+
+/* ---------- derived ---------- */
+const extracted = () => ITEMS.filter((it,i) => it.pre || TX.some(l => l.slice(2).includes(i) && TX.indexOf(l) < S.played));
+const approved = () => ITEMS.map((it,i)=>({...it,i})).filter(it => S.dec[it.i] === "apply");
+const inbApplied = () => INBOUND.filter(x => S.inb[x.id] === "ok");
+const bankList = () => {
+  let b = BANK.map(x=>({...x}));
+  if (S.sug.s1==="ok") b.forEach(x => { if (x.id==="weak"){ x.q = SUGS[0].to; x.r = 0; x.u = 0; x.isNew=1; } });
+  if (S.sug.s2==="ok") b.push({...SUGS[1].add,isNew:1});
+  if (S.sug.s3==="ok") b.forEach(x => { if (x.q===SUGS[2].tag) { x.m = "옛 사진"; x.isNew=1; } });
+  return b;
+};
+
+/* ---------- renderers ---------- */
+const R = {};
+R.dash = () => {
+  const ap = approved().length + inbApplied().length;
+  $("#dashStats").innerHTML = [
+    ["5명","참여 어르신"],["3/5","인터뷰 완료"],[ap+"건","검수 통과 돌봄정보 (한복순 님)"],[S.log.length+"회","연동 내보내기"]
+  ].map(([v,l]) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  $("#elderRows").innerHTML = ELDERS.map(e => {
+    const st = e.me ? Math.min(4, (S.piped?1:0) + (S.played>=TX.length?2:0) + (approved().length?1:0)) : e.st;
+    return `<tr class="click" data-go="${e.go}"><td><b>${e.n}</b>${e.me?' <span class="pill p-blue">데모</span>':''}</td><td>${e.a}</td><td>${e.ch}</td><td>${STAGES[st]}</td><td><div class="steps">${STAGES.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join("")}</div></td><td>${st>=4?'<span class="pill p-teal">발행 v'+(e.me?S.pver:2)+'</span>':'<span class="pill">작성 중</span>'}</td></tr>`;
+  }).join("");
+  const todo = [];
+  if (!S.piped) todo.push("한복순 님 가족 자료 정리 (멀티모달 입력)");
+  todo.push("이말례 님 2회기 질문지 확정");
+  if (Object.keys(S.dec).length < ITEMS.length) todo.push("김덕수 님 · 한복순 님 추출 정보 검수");
+  todo.push("최순남 님 가족에게 이번 주 카톡 질문 발송 (화)");
+  $("#todo").innerHTML = todo.map(t=>`<li>${esc(t)}</li>`).join("");
+  $("#inCount").textContent = INBOUND.filter(x=>!S.inb[x.id]).length;
+  $("#bankSug").textContent = SUGS.filter(x=>!S.sug[x.id]).length;
+  $("#bankCount").textContent = bankList().length;
+  $$(".bankVer").forEach(x => x.textContent = "1."+S.ver);
+};
+
+/* input */
+const SAMPLE = [
+  ["사진","가족앨범_스캔/ (128장)","1952~2026"],["음성","1회기_그시절나.m4a","42분"],["음성","2회기_일하며.m4a","38분"],
+  ["카톡","딸_가족방_내보내기.txt","2019~2026"],["PDF","복지관_초기상담기록.pdf","3쪽"],["스캔","손글씨_편지_1988.jpg","1장"],["영상","칠순잔치_2014.mp4","6분"]
+];
+const PIPE = ["음성 구술 자동 전사 (2건 · 80분)","사진 중복·흔들림 제거 (128 → 97장)","촬영일·장소 읽어 시간순 정렬","실명·연락처 가명 처리","생애 시기별 분포와 결측 시기 탐지"];
+const DIST = [["1945~60",14],["1960~75",0],["1975~90",31],["1990~05",22],["2005~15",18],["2015~",12]];
+function renderFiles(){
+  $("#files").innerHTML = S.files.map(f => `<li><span class="k">${esc(f[0])}</span>${esc(f[1])}<span class="s">${esc(f[2])}</span></li>`).join("");
+}
+function renderPipe(step){
+  $("#pipe").innerHTML = PIPE.map((p,i) => `<div class="${i<step?'done':i===step?'run':''}"><b>${i<step?'✓':i+1}</b>${p}</div>`).join("");
+  if (step >= PIPE.length) {
+    const mx = Math.max(...DIST.map(d=>d[1]));
+    $("#timeline").innerHTML = DIST.map(([y,n]) => `<div class="r ${n?'':'gap'}"><span>${y}</span><div class="bar" style="width:${n/mx*100}%"></div><span class="muted">${n?n+'장':'없음'}</span></div>`).join("");
+    $("#gapCard").hidden = false;
+  }
+}
+R.input = () => { renderFiles(); renderPipe(S.piped ? PIPE.length : (S.files.length ? 0 : -1)); if(!S.piped){$("#gapCard").hidden=true;} };
+function runPipe(){
+  let s = 0; renderPipe(0);
+  const tick = () => { s++; renderPipe(s); if (s < PIPE.length) setTimeout(tick, 450); else { S.piped = true; save(); toast("정리 완료 · 결측 시기 1곳 발견"); } };
+  setTimeout(tick, 450);
+}
+function addFiles(list){
+  list.forEach(f => S.files.push(f)); save(); renderFiles(); runPipe();
+}
+$("#sample").onclick = () => { S.files = []; addFiles(SAMPLE); };
+const kind = f => /image/.test(f.type)?"사진":/audio/.test(f.type)?"음성":/video/.test(f.type)?"영상":/pdf/.test(f.type)?"PDF":/text/.test(f.type)?"카톡":"파일";
+const size = b => b>1e6?(b/1e6).toFixed(1)+"MB":Math.max(1,Math.round(b/1e3))+"KB";
+$("#file").onchange = e => addFiles([...e.target.files].map(f => [kind(f), f.name, size(f.size)]));
+const drop = $("#drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addFiles([...e.dataTransfer.files].map(f => [kind(f), f.name, size(f.size)])); };
+$("#copyReq").onclick = () => navigator.clipboard.writeText($("#reqMsg").textContent).then(()=>toast("복사했습니다"),()=>toast("복사가 지원되지 않는 화면입니다"));
+
+/* matrix */
+const CH = {face:"대면",remote:"비대면",robot:"돌봄로봇",kakao:"카톡"};
+R.matrix = () => {
+  let h = `<div></div>` + CATS.map(c=>`<div class="h">${c}</div>`).join("");
+  LIFE.forEach(([l,y],li) => {
+    h += `<div class="rh">${l}<small>${y}</small></div>`;
+    CATS.forEach((c,ci) => {
+      const k = li+"-"+ci, f = MX[k] || [];
+      const extra = li===3 ? approved().filter(a=>a.cat===c && a.when==="현재").length + inbApplied().filter(a=>a.cat===c).length : 0;
+      const n = f.length + extra;
+      h += `<button class="cell ${n?'':'empty'} ${S.cell===k?'sel':''} ${S.picks.includes(k)?'pick':''}" data-k="${k}"><span class="c">${n?n+'건':'빈자리'}</span>${n?esc((f[0]||'검수 반영 정보').slice(0,26)):(S.picks.includes(k)?'질문지에 포함':'눌러서 질문 추가')}</button>`;
+    });
+  });
+  $("#mx").innerHTML = h;
+  $("#chan").innerHTML = Object.entries(CH).map(([v,l]) => `<button class="chip" data-v="${v}" aria-pressed="${S.chan===v}">${l}</button>`).join("");
+  $("#pickN").textContent = S.picks.length;
+  renderDraft();
+};
+$("#mx").addEventListener("click", e => {
+  const b = e.target.closest(".cell"); if (!b) return;
+  const k = b.dataset.k, [li,ci] = k.split("-").map(Number), f = MX[k] || [];
+  S.cell = k;
+  if (!f.length) { S.picks = S.picks.includes(k) ? S.picks.filter(x=>x!==k) : [...S.picks, k]; }
+  save(); R.matrix();
+  $("#cellInfo").innerHTML = `<b>${LIFE[li][0]} · ${CATS[ci]}</b> — ` + (f.length ? f.map(x=>esc(x)).join(" / ") + ` <span class="pill">근거: ${esc(SRC[k]||"")}</span>` : `아직 알려진 내용이 없습니다. ${S.picks.includes(k)?'질문지에 넣었습니다.':'다시 누르면 질문지에 넣습니다.'}`);
+});
+$("#chan").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; S.chan = b.dataset.v; save(); R.matrix(); });
+$("#regen").onclick = () => { S.qseed++; save(); renderDraft(); };
+function draftQs(){
+  const bl = bankList();
+  return S.picks.map(k => { const [li,ci] = k.split("-").map(Number); const c = bl.filter(b => b.lf===li && b.c===CATS[ci]); const alt = bl.filter(b => b.c===CATS[ci]);
+    const pool = c.length ? c : alt; return {k, b: pool[S.qseed % pool.length], li, ci}; });
+}
+function renderDraft(){
+  const qs = draftQs(), el = $("#qdraft");
+  if (!qs.length) { el.innerHTML = `<p class="muted">매트릭스에서 빈자리를 하나 이상 고르세요.</p>`; return; }
+  if (S.chan === "kakao") el.innerHTML = `<div class="kakao">${qs.map(x=>`<div class="bub">${x.li<3?'<span class="ph"></span>':''}${esc(x.b.q)}</div>`).join("")}</div><p class="muted">매주 화요일 한 통씩 · 음성 답변 가능 · 자녀가 대신 물을 수 있습니다.</p>`;
+  else if (S.chan === "robot") el.innerHTML = `<div class="robot">${qs.map(x=>`<div class="rb">🔈 ${esc(x.b.q.split("?")[0])}?</div>`).join("")}</div><p class="muted">하루 한 화제, 짧은 문장으로. 대화 요약은 담당자 확인 후 프로파일에 반영됩니다.</p>`;
+  else el.innerHTML = `<ol class="qlist">${qs.map(x=>`<li>${esc(x.b.q)}<span class="src">${LIFE[x.li][0]} · ${CATS[x.ci]} · 매개: ${esc(x.b.m)} · 열림 ${x.b.r}%</span></li>`).join("")}</ol><p class="muted">${S.chan==="face"?"회상카드·노래·옛 사진을 함께 준비하세요.":"녹음 동의를 먼저 받고, 질문은 한 번에 하나씩 천천히."}</p>`;
+}
+
+/* interview */
+let timer = null;
+R.interview = () => {
+  $("#tx").innerHTML = TX.map((l,i) => `<div class="ln ${l[0]==="어르신"?'e':''} ${i<S.played?'on':''}"><span class="who">${l[0]}</span><span>${l[1]}</span></div>`).join("");
+  const ex = extracted().filter(x=>!x.pre);
+  $("#ex").innerHTML = ex.length ? ex.map(x => `<div class="exi"><b>${esc(x.val)}</b><div class="muted">${x.cat} · 근거 ${x.lvl} · ${x.conf}</div></div>`).join("") : `<p class="muted" style="margin:0">재생하면 AI가 돌봄에 쓸 수 있는 진술을 찾아 원문과 함께 표시합니다.</p>`;
+  $("#exN").textContent = ex.length;
+  $("#toReview").disabled = S.played < TX.length;
+  $("#play").textContent = timer ? "⏸ 일시정지" : (S.played>=TX.length ? "↺ 다시 재생" : "▶ 인터뷰 재생");
+};
+function step(){ if (S.played < TX.length) { S.played++; save(); R.interview(); const on = $$("#tx .ln.on"); on.length && on[on.length-1].scrollIntoView({block:"nearest"}); } if (S.played >= TX.length) { clearInterval(timer); timer=null; R.interview(); toast("인터뷰 종료 · 돌봄정보 7건 추출"); } }
+$("#play").onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; R.interview(); return; }
+  if (S.played >= TX.length) { S.played = 0; }
+  timer = setInterval(step, 900); step();
+};
+$("#skip").onclick = () => { clearInterval(timer); timer=null; S.played = TX.length; save(); R.interview(); };
+
+/* review */
+R.review = () => {
+  const ex = ITEMS.map((x,i)=>({...x,i})).filter(x => extracted().includes(ITEMS[x.i]));
+  const cnt = k => Object.values(S.dec).filter(v=>v===k).length;
+  $("#revStats").innerHTML = Object.entries(DEC).map(([k,l]) => `<div class="card stat"><div class="v">${cnt(k)}</div><div class="l">${l}</div></div>`).join("");
+  $("#rv").innerHTML = ex.length ? ex.map(x => `<div class="ri"><div><q>${esc(x.q)}</q><div class="val">→ ${esc(x.val)}</div>
+    <div class="meta"><span class="pill p-blue">${x.cat}</span><span class="pill">${x.life} · ${x.when}</span><span class="pill ${x.conf==='확인 필요'?'p-amber':'p-teal'}">${x.conf}</span><span class="pill">근거 ${x.lvl}</span>${x.sens?'<span class="pill p-red">민감 · 별도 동의</span>':''}<span class="pill">AI 추천: ${DEC[x.rec]}</span></div></div>
+    <div class="acts">${Object.entries(DEC).map(([k,l]) => `<button class="dec" data-i="${x.i}" data-d="${k}" aria-pressed="${S.dec[x.i]===k}">${l}</button>`).join("")}</div></div>`).join("")
+    : `<div class="card"><p style="margin:0">아직 추출된 정보가 없습니다. <button class="btn sm" data-go="interview">인터뷰 재생하기</button></p></div>`;
+};
+$("#rv").addEventListener("click", e => { const b = e.target.closest(".dec"); if(!b) return; const i = b.dataset.i; S.dec[i] = S.dec[i]===b.dataset.d ? undefined : b.dataset.d; if(!S.dec[i]) delete S.dec[i]; save(); R.review(); });
+$("#autoRev").onclick = () => { ITEMS.forEach((x,i) => { if (extracted().includes(x)) S.dec[i] = x.rec; }); save(); R.review(); toast("추천대로 분류했습니다 · 담당자 최종 확인 필요"); };
+
+/* profile */
+const profileData = () => {
+  const a = approved(), inb = inbApplied();
+  const by = c => [...a.filter(x=>x.cat===c).map(x=>({v:x.val,s:x.pre?"이전 회기·기록":"3회기 구술"})), ...inb.filter(x=>x.cat===c).map(x=>({v:x.val,s:x.src.split(" · ")[0]}))];
+  return {by, n:a.length+inb.length};
+};
+R.profile = () => {
+  const {by,n} = profileData();
+  const sec = c => { const l = by(c); return `<div class="pf-s"><h4>${c}</h4>${l.length?`<ul>${l.map(x=>`<li>${esc(x.v)} <small>· ${esc(x.s)}</small></li>`).join("")}</ul>`:'<p class="muted" style="margin:0">검수 통과 정보 없음</p>'}</div>`; };
+  const key = [];
+  if (S.dec[0]==="apply") key.push("‘복순 씨’로 불러 주세요");
+  if (S.dec[4]==="apply") key.push("몸에 손대기 전 먼저 말씀드리기");
+  if (S.dec[2]==="apply") key.push("활동은 아는 분과 함께");
+  $("#pf").innerHTML = `<div class="pf-h"><div class="av">복</div><div><h2>한복순 <span style="font-weight:500;font-size:15px">(가명) · 82세 · 여</span></h2><div class="m">회상 워크숍 A반 · 담당 이지은 · 공유 범위: 기관 내부</div></div><span class="sp"></span><span class="pill" style="background:#1c3570;color:#9fe8d6">LifeOS Profile v${S.pver}</span></div>
+  <div class="pf-b">
+    <div class="pf-key"><b style="color:var(--teal-d)">먼저 알아 두세요</b><div style="margin-top:4px">${key.length?key.map(esc).join(" · "):'<span class="muted">검수 화면에서 ‘즉시 반영’을 고르면 핵심 존중 사항이 여기에 표시됩니다.</span>'}</div></div>
+    ${CATS.map(sec).join("")}
+    <div class="pf-s"><h4>대화를 여는 주제</h4><ul><li>망원시장 국수집 시절, 단골손님 이야기</li><li>‘고향의 봄’${inbApplied().length?', ‘섬집 아기’':''} — 노래</li><li>서천 바닷가, 4남매 맏딸</li></ul></div>
+    <div class="pf-s"><h4>추가 확인 중</h4><ul>${ITEMS.map((x,i)=>({...x,i})).filter(x=>S.dec[x.i]==="check").map(x=>`<li>${esc(x.val)}</li>`).join("") || '<li class="muted">없음</li>'}</ul></div>
+  </div>
+  <div class="pf-f"><span>검수 통과 ${n}건 · 모든 항목 원문 근거 연결</span><span>·</span><span>마지막 갱신 2027-01-${String(13+S.pver).padStart(2,"0")}</span><span>·</span><span>당사자 열람·수정·삭제 가능</span></div>`;
+};
+$("#print").onclick = () => { try { window.print(); } catch(e) { toast("이 화면에서는 인쇄가 지원되지 않습니다"); } };
+
+/* sync */
+R.sync = () => {
+  $("#targets").innerHTML = TARGETS.map(t => `<button class="tgi ${S.target===t.id?'sel':''}" data-t="${t.id}"><span class="t">${t.t}<span class="pill ${S.log.some(l=>l.t===t.id)?'p-teal':''}">${S.log.some(l=>l.t===t.id)?'연동됨':t.f.toUpperCase()}</span></span><span class="d">${t.d}</span></button>`).join("");
+  const t = TARGETS.find(x=>x.id===S.target);
+  $("#tgTitle").textContent = t.t;
+  $("#consent").innerHTML = SCOPES.map(s => `<label><input type="checkbox" value="${s}" ${S.consent[t.id].includes(s)?'checked':''} ${t.id==="robot"&&s.startsWith("민감")?'disabled':''}>${s}</label>`).join("");
+  $("#payload").textContent = payload(t);
+  $("#inbound").innerHTML = INBOUND.map(x => `<div class="diff"><span class="src">${esc(x.src)}</span><span>${esc(x.txt)}</span><span class="${x.kind}">${x.kind==="add"?"＋ 추가":"✎ 변경"} · ${x.cat}: ${esc(x.val)}</span>
+    ${S.inb[x.id] ? `<span class="pill ${S.inb[x.id]==='ok'?'p-teal':''}">${S.inb[x.id]==='ok'?'반영됨 → Profile v'+S.pver:'보류'}</span>` : `<div style="display:flex;gap:6px"><button class="btn t sm" data-in="${x.id}" data-a="ok">확인 후 반영</button><button class="btn g sm" data-in="${x.id}" data-a="no">보류</button></div>`}</div>`).join("");
+  $("#log").innerHTML = S.log.length ? S.log.slice().reverse().map(l => `<li><time>${l.at}</time><span>${esc(l.m)}</span></li>`).join("") : '<li class="muted">아직 내보낸 기록이 없습니다.</li>';
+};
+function payload(t){
+  const {by} = profileData(), sc = S.consent[t.id];
+  const pick = sc.filter(s=>CATS.includes(s)).map(c => [c, by(c).map(x=>x.v)]).filter(x=>x[1].length);
+  if (!pick.length) return "// 공유할 항목이 없습니다. 검수에서 ‘즉시 반영’된 정보와 동의 범위를 확인하세요.";
+  if (t.f === "csv") return "대상자ID,범주,내용,근거,확인상태\n" + pick.flatMap(([c,l]) => l.map(v => `HBS-0142,${c},"${v.replace(/"/g,'""')}",원문연결,검수완료`)).join("\n");
+  if (t.f === "form") return `[${t.t}]\n대상자: 한○○ (82세)   작성: LifeOS Profile v${S.pver}\n\n` + pick.map(([c,l]) => `■ ${c}\n` + l.map(v=>`  - ${v}`).join("\n")).join("\n\n") + (sc.some(s=>s.startsWith("민감"))?"\n\n■ 민감정보: 별도 동의서 첨부 필요":"") + "\n\n※ 기존 전산 입력을 대체하지 않습니다. 첨부 서식으로 사용하세요.";
+  if (t.id === "robot") return JSON.stringify({subject:"HBS-0142",call_name:S.dec[0]==="apply"?"복순 씨":null,topics:pick.flatMap(([c,l])=>l.map(v=>({category:c,hint:v}))),avoid:["사별 관련 화제는 먼저 꺼내지 않기"],return_policy:"새 이야기는 요약해 담당자 확인 대기열로"},null,2);
+  return JSON.stringify({family:"한복순 님 가족방",share:pick.map(([c,l])=>({category:c,items:l})),memoir:"공개본만"},null,2);
+}
+$("#targets").addEventListener("click", e => { const b = e.target.closest(".tgi"); if(!b) return; S.target = b.dataset.t; save(); R.sync(); });
+$("#consent").addEventListener("change", e => { S.consent[S.target] = $$("#consent input:checked").map(x=>x.value); save(); $("#payload").textContent = payload(TARGETS.find(x=>x.id===S.target)); });
+$("#send").onclick = () => {
+  const t = TARGETS.find(x=>x.id===S.target);
+  if (!approved().length) { toast("검수 통과 정보가 없습니다"); return; }
+  S.log.push({t:t.id, at:now(), m:`${t.t} ← Profile v${S.pver} · ${S.consent[t.id].length}개 범주`}); save(); R.sync(); toast("내보냈습니다 (데모)");
+};
+$("#copyPay").onclick = () => navigator.clipboard.writeText($("#payload").textContent).then(()=>toast("복사했습니다"),()=>toast("복사가 지원되지 않는 화면입니다"));
+$("#inbound").addEventListener("click", e => { const b = e.target.closest("[data-in]"); if(!b) return; S.inb[b.dataset.in] = b.dataset.a; if (b.dataset.a==="ok") { S.pver++; S.log.push({t:"in",at:now(),m:`프로파일 갱신 v${S.pver} ← ${INBOUND.find(x=>x.id===b.dataset.in).src.split(" · ")[0]}`}); } save(); R.sync(); toast(b.dataset.a==="ok"?"프로파일에 반영했습니다":"보류했습니다"); });
+
+/* bank */
+R.bank = () => {
+  const q = $("#bq").value.trim(), t = $("#bt").value, c = $("#bc").value;
+  const rows = bankList().filter(b => (!q || b.q.includes(q)) && (!t || b.t===t) && (!c || b.c===c));
+  $("#bankRows").innerHTML = rows.length ? rows.map(b => `<tr><td>${esc(b.q)} ${b.isNew?'<span class="pill p-teal">v1.'+S.ver+'</span>':''}</td><td><span class="pill">${esc(b.t)}</span></td><td>${b.c}</td><td>${esc(b.m)}</td><td style="text-align:right">${b.u}</td><td>${b.u?`<span class="rate ${b.r<40?'low':''}"><span style="width:${b.r*0.6}px"></span>${b.r}%</span>`:'<span class="muted">새 질문</span>'}</td></tr>`).join("") : `<tr><td colspan="6" class="muted">조건에 맞는 질문이 없습니다.</td></tr>`;
+  $("#sug").innerHTML = SUGS.map(s => `<div class="diff"><b>${s.kind}</b><span class="src">${esc(s.why)}</span>${s.from?`<span class="chg">${esc(s.from)} → ${esc(s.to)}</span>`:s.add?`<span class="add">＋ ${esc(s.add.q)}</span>`:`<span class="chg">매개: ${esc(s.m)} 추가</span>`}
+    ${S.sug[s.id] ? `<span class="pill ${S.sug[s.id]==='ok'?'p-teal':''}">${S.sug[s.id]==='ok'?'반영됨':'보류'}</span>` : `<div style="display:flex;gap:6px"><button class="btn t sm" data-s="${s.id}" data-a="ok">반영</button><button class="btn g sm" data-s="${s.id}" data-a="no">보류</button></div>`}</div>`).join("");
+  $$(".bankVer").forEach(x => x.textContent = "1."+S.ver);
+};
+["#bq","#bt","#bc"].forEach(id => $(id).addEventListener("input", R.bank));
+$("#sug").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(!b) return; S.sug[b.dataset.s] = b.dataset.a; if (b.dataset.a==="ok") S.ver++; save(); R.bank(); toast(b.dataset.a==="ok"?"질문뱅크 v1."+S.ver+"로 업데이트":"보류했습니다"); });
+
+/* memoir */
+R.memoir = () => {
+  $$("#pub .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v===S.pub));
+  $("#toc").innerHTML = CHAP.map((c,i) => `<button data-c="${i}" aria-pressed="${S.chap===i}"><b>${i+1}장</b> ${esc(c.t)}<br><span class="muted">${esc(c.e)}</span></button>`).join("");
+  const c = CHAP[S.chap];
+  const para = p => esc(p).replace(/\[\[(.+?)\]\]/g, (_,s) => S.pub==="public" ? `<span class="hid" title="본인 보관본에만 표시">${s}</span>` : `<u style="text-decoration-color:#d9a56b">${s}</u>`);
+  $("#page").innerHTML = `<h2>${esc(c.t)}</h2><div class="ep">${esc(c.e)}</div>${c.p.map(p=>`<p>${para(p)}</p>`).join("")}<p class="muted" style="font-family:inherit;margin-top:24px">${S.pub==="public"?"가족 공개본 — 본인이 비공개로 정한 문장은 가려집니다.":"본인 보관본 — 밑줄은 가족 공개본에서 가려지는 문장입니다."} · 전문작가 감수 전 초안</p>`;
+};
+$("#toc").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if(!b) return; S.chap = +b.dataset.c; save(); R.memoir(); });
+$("#pub").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; S.pub = b.dataset.v; save(); R.memoir(); });
+
+/* reset & boot */
+$("#reset").onclick = () => { clearInterval(timer); timer=null; S = fresh(); save(); go("dash"); toast("데모를 처음 상태로 되돌렸습니다"); };
+const start = location.hash.slice(1);
+go(TABS.some(t=>t[0]===start) ? start : S.tab);
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t=>t[0]===h) && h!==S.tab) go(h); });
+}
+</script>
+</body>
+</html>
