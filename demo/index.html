@@ -163,14 +163,36 @@ pre{margin:0;background:#0f1b33;color:#cfe3ff;border-radius:10px;padding:14px;fo
 .toc{display:grid;gap:6px;align-content:start}
 .toc button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14px}
 .toc button[aria-pressed="true"]{border-color:var(--amber);background:#fff8ec;font-weight:700}
-.page{background:#fffdf8;border:1px solid #efe3cc;border-radius:12px;padding:28px 32px;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:16px;line-height:1.95;color:#3b2a1c}
+.toc .lk{float:right;font-size:11.5px;font-weight:700;color:#8a5a1e;background:#f6e7cf;border-radius:999px;padding:1px 8px}
+.mstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.ribbon{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:12px 12px 0 0;padding:12px 18px;font-size:14px;font-family:"Pretendard","Noto Sans KR",sans-serif}
+.ribbon b{font-size:15px}
+.ribbon .who{margin-left:auto;font-size:12.5px;opacity:.9}
+.r-pub{background:#e3f4ec;color:#1d6b47;border:1px solid #bfe3cf;border-bottom:0}
+.r-priv{background:#3b2a1c;color:#f6e7cf;border:1px solid #3b2a1c;border-bottom:0}
+.page{background:#fffdf8;border:1px solid #efe3cc;border-radius:0 0 12px 12px;padding:28px 32px;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:16px;line-height:1.95;color:#3b2a1c;position:relative}
+.page.pub{border-color:#bfe3cf}
+.page.priv{background:#fbf5ea;border:1px solid #3b2a1c;background-image:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(122,62,24,.035) 22px 44px)}
+.page.priv::before{content:"보관본";position:absolute;top:18px;right:22px;font:700 12px/1 "Pretendard","Noto Sans KR",sans-serif;color:#8a5a1e;border:1.5px solid #c9a36f;border-radius:6px;padding:4px 8px;transform:rotate(4deg)}
 .page h2{font-size:22px;margin:0 0 4px;color:#7a3e18}
 .page .ep{color:#9b7a5c;font-size:13.5px;margin-bottom:16px;font-family:inherit}
-.page .hid{background:#efe7da;color:#efe7da;border-radius:3px;user-select:none}
+.page p{margin:0 0 14px}
+.page .ps{border-radius:3px;cursor:default}
+.page.priv .ps{cursor:pointer}
+.page.priv .ps:hover{background:rgba(194,122,18,.10)}
+.page.priv .ps.pv{background:#f3d9a8;box-shadow:0 0 0 2px #f3d9a8;color:#4a2a10}
+.page.priv .ps.pv::before{content:"🔒";font-size:12px;margin-right:3px}
+.page .omit{display:block;font:600 12.5px/1.5 "Pretendard","Noto Sans KR",sans-serif;color:#1d6b47;background:#eef8f2;border:1px dashed #a9d8bd;border-radius:8px;padding:8px 12px;margin-top:18px}
+.page .gap{font:13.5px/1.6 "Pretendard","Noto Sans KR",sans-serif;color:#8a5a1e;background:#fff3df;border-radius:8px;padding:8px 12px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cmp .page{font-size:15px;padding:22px 22px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:10px 0 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .toast.on{opacity:1}
 @media (max-width:980px){.side,.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.side>*:last-child{grid-column:1/-1}.book{grid-template-columns:1fr}}
 @media (max-width:640px){
+  .cmp{grid-template-columns:1fr}.mstat{grid-template-columns:1fr 1fr}.ribbon .who{margin-left:0}
   .bar{padding:0 14px}.tabs{padding:8px 14px 10px}main{padding:16px 14px 60px}
   .org,.brand small{display:none}
   .c2,.c3,.c4,.side,.pf-b{grid-template-columns:1fr}
@@ -335,10 +357,11 @@ pre{margin:0;background:#0f1b33;color:#cfe3ff;border-radius:10px;padding:14px;fo
 <section class="view" id="v-memoir">
   <div class="head"><div><h1>회상 자서전</h1><p>같은 구술에서 만든 두 번째 결과물 — 어르신과 가족이 소장하는 생애기록집</p></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><img src="../assets/logo-story.png" alt="당신 삶의 이야기" style="height:46px">
-    <div class="chips" id="pub"><button class="chip" aria-pressed="true" data-v="public">가족 공개본</button><button class="chip" aria-pressed="false" data-v="private">본인 보관본</button></div></div></div>
+    <div class="chips" id="pub"><button class="chip" aria-pressed="true" data-v="public">가족 공개본</button><button class="chip" aria-pressed="false" data-v="private">본인 보관본</button><button class="chip" aria-pressed="false" data-v="compare">나란히 비교</button></div></div></div>
+  <div class="mstat" id="mstat"></div>
   <div class="book">
     <div class="toc" id="toc"></div>
-    <article class="page" id="page"></article>
+    <div id="page"></div>
   </div>
 </section>
 </main>
@@ -433,15 +456,41 @@ const INBOUND = [
   {id:"in2",src:"담당자 관찰 메모 · 1/16",txt:"요리교실 보조로 반죽 시범. 참여자들 반응 좋음, 본인 표정 밝음.",kind:"chg",cat:"강점",val:"요리 프로그램 보조강사 역할 — 제안 → 시행 중"}
 ];
 const CHAP = [
-  {t:"고향의 봄",e:"1945~1960 · 충남 서천",p:["나는 서천 바닷가 마을에서 4남매의 맏딸로 태어났다. 동생 셋을 차례로 업어 키우느라 내 어린 시절의 기억은 늘 등에 업힌 아이의 무게와 함께 있다.","학예회 날 ‘고향의 봄’을 불렀다. 선생님이 목소리가 곱다고 칭찬해 주셨는데, 그 말이 평생 마음에 남았다."],priv:[]},
-  {t:"서울, 빈자리의 시절",e:"1960~1975 · 자료 보강 중",p:["이 장은 따님이 보내 줄 사진과 2회기 이야기로 채워질 예정입니다."],priv:[]},
-  {t:"복순 씨네 국수집",e:"1975~2005 · 서울 망원시장",p:["시장 골목 끝에 국수집을 열었다. 손이 빨라 많은 날은 하루 삼백 그릇도 말았다. 단골들은 나를 ‘복순 씨’라고 불렀다.","장사가 힘들어 문을 닫을까 하던 해도 있었다. [[그해 남편이 쓰러져 병원비가 많이 들었다.]] 그래도 단골들이 계모임을 만들어 가게를 지켜 주었다."],priv:[1]},
-  {t:"지금, 그리고 남기고 싶은 것",e:"2005~ · 복지관에서",p:["요즘은 노래교실 가는 날이 제일 기다려진다. [[저녁에 혼자 있으면 영감 생각이 난다.]]","손주들한테 국수 한번 해 먹이고 싶다. 우리 딸이 내 국수 맛을 기억해 주면 좋겠다."],priv:[0]}
+ {t:"바닷가 맏딸",e:"1945~1960 · 충남 서천 · 1회기 ‘그 시절, 나’",p:[
+  "나는 서천 바닷가 마을에서 4남매의 맏딸로 태어났다. 아버지는 고깃배를 타셨고, 어머니는 갯벌에서 조개를 캐다 장에 내다 파셨다. 바람이 센 날이면 집 안까지 짠 냄새가 들어왔다.",
+  "동생 셋을 차례로 업어 키웠다. 학교 갈 때도 막내를 업고 갔는데, 선생님이 교실 뒤에 앉아 있게 해 주셨다. 내 어린 시절의 기억은 늘 등에 업힌 아이의 무게와 함께 있다. [[그때는 그게 싫어서 동생을 꼬집은 적도 있다. 지금 생각하면 미안하다.]]",
+  "학예회 날 ‘고향의 봄’을 불렀다. 선생님이 목소리가 곱다고 칭찬해 주셨는데, 그 말이 평생 마음에 남았다. 지금도 노래교실에서 그 노래가 나오면 서천 바다가 눈앞에 보인다.",
+  "중학교는 가지 못했다. [[아버지가 ‘계집애가 공부해서 뭐 하냐’고 하셨을 때, 부엌에 숨어서 혼자 울었다.]] 대신 어머니 옆에서 칼국수 반죽하는 법을 배웠다. 그게 나중에 내 평생 밥줄이 될 줄은 몰랐다."]},
+ {t:"서울, 단칸방의 봄",e:"1962~1975 · 서울 마포 · 2회기 ‘일하며 살아온 날들’",gap:"이 시기 사진이 아직 없습니다. 따님께 신혼집·첫 직장 사진을 요청했습니다(멀티모달 입력).",p:[
+  "열여덟에 중매로 결혼해 서울로 올라왔다. 남편은 인쇄소 기술자였다. 마포 언덕배기 단칸방에서 연탄 한 장을 아껴 가며 살았다.",
+  "처음 서울에 와서는 말투 때문에 놀림을 많이 받았다. 시장에서 ‘시골 새댁’이라고 불렸다. 그래도 옆집 정자 언니가 김치도 나눠 주고 아이도 봐 주었다. 그 언니와는 지금까지 육십 년 가까이 알고 지낸다.",
+  "[[첫아이를 낳고 몸조리를 제대로 못 해서, 그해 겨울 내내 허리가 아팠다. 시어머니가 서운하게 하셔서 친정에 가고 싶었지만 차비가 없었다.]]",
+  "딸 하나, 아들 하나를 낳았다. 아이들이 잠들면 부업으로 봉투를 붙였다. 하루에 천 장을 붙이면 쌀 한 되 값이 나왔다."]},
+ {t:"복순 씨네 국수집",e:"1975~1997 · 서울 망원시장 · 1·2회기",p:[
+  "서른 살에 망원시장 골목 끝에 국수집을 열었다. 어머니한테 배운 반죽 솜씨 하나 믿고 시작한 일이었다. 간판도 없이 ‘국수’라고만 써 붙였는데, 손님들이 알아서 ‘복순 씨네’라고 불렀다.",
+  "손이 빨라 많은 날은 하루 삼백 그릇도 말았다. 새벽 네 시에 일어나 육수를 올리고, 밤 열 시에 셔터를 내렸다. 단골들은 나를 할머니도 아주머니도 아닌 ‘복순 씨’라고 불렀다. 나는 그게 제일 좋았다.",
+  "시장 상인들이 돈이 없을 때는 외상으로 주고 장부에 적어 두었다. 떼먹은 사람은 거의 없었다. 사람을 믿으면 사람도 나를 믿는다는 걸 그 가게에서 배웠다.",
+  "아이들은 가게 뒷방에서 숙제를 했다. 딸은 지금도 그 방에서 나던 멸치 육수 냄새를 기억한다고 한다."]},
+ {t:"고비를 넘긴 해",e:"1997~2005 · 2회기",p:[
+  "IMF가 터지던 해, 손님이 반으로 줄었다. 가게 문을 닫을까 하는 생각을 처음 했다.",
+  "[[그해 남편이 뇌졸중으로 쓰러졌다. 병원비를 대느라 가게 보증금까지 빼서 썼고, 친척들한테 돈을 빌리러 다녔다. 그때 받은 모진 말은 지금도 다 잊지 못했다.]]",
+  "그때 단골들이 계모임을 만들어 가게를 지켜 주었다. 한 달에 한 번씩 가게에 모여 국수를 먹고, 곗돈으로 밀린 재료값을 대신 내 주었다. 그 은혜는 평생 못 갚는다.",
+  "[[남편은 그 뒤로 오른쪽 몸을 잘 못 썼다. 내가 씻기고 먹이며 8년을 간병했다. 힘들다는 말은 아이들한테도 하지 않았다.]] 가게는 2005년까지 버텼고, 마지막 날 단골들이 꽃다발을 들고 왔다."]},
+ {t:"혼자 남은 저녁",e:"2005~2020 · 3회기",p:[
+  "가게를 접은 해 겨울에 남편이 세상을 떠났다. [[장례를 치르고 나서 한 달 동안은 밥을 거의 못 먹었다. 저녁이 되면 영감 생각이 나서 불을 켜지 않고 앉아 있었다.]]",
+  "딸이 매일 저녁 전화를 해 주었다. 지금도 주 2회는 꼭 통화한다. 전화가 오는 날은 저녁이 덜 길다.",
+  "정자 언니가 복지관 노래교실에 같이 가자고 끌고 갔다. 처음에는 쑥스러웠는데, 거기서 ‘고향의 봄’을 다시 불렀다. 선생님이 목소리가 아직 곱다고 했다. 칠십이 넘어서 같은 칭찬을 또 들었다.",
+  "[[2024년에 무릎 수술을 받았다. 그 뒤로 계단이 무섭고, 남이 몸을 만지는 게 싫어졌다.]]"]},
+ {t:"지금, 그리고 남기고 싶은 것",e:"2020~ · 3회기 ‘지금, 그리고 남기고 싶은 것’",p:[
+  "요즘은 노래교실 가는 날이 제일 기다려진다. 정자 언니가 한동안 안 나와서 나도 못 갔는데, 요즘은 둘이 다시 다닌다. 지난주에는 둘이 ‘섬집 아기’를 불렀다.",
+  "복지관 요리교실에서 반죽 시범을 보였다. 다들 손이 빠르다고 놀랐다. 아직 내 손이 쓸모가 있다는 게 좋다.",
+  "[[아들과는 몇 년째 연락이 뜸하다. 섭섭한 마음이 있지만, 그 이야기는 책에 남기고 싶지 않다.]]",
+  "우리 딸이 내 국수 맛을 기억해 주면 좋겠다. 손주들한테 국수 한번 해 먹이고 싶다. 내 이름을 불러 주는 사람들 곁에서, 지금처럼만 살다 가면 좋겠다."]}
 ];
 
 /* ---------- state ---------- */
 const KEY = "lifeos-demo-v1";
-const fresh = () => ({tab:"dash",files:[],piped:false,picks:["1-0","1-1","0-2"],chan:"face",cell:null,qseed:0,played:0,dec:{},target:"ssis",consent:Object.fromEntries(TARGETS.map(t=>[t.id,t.def])),log:[],inb:{},sug:{},ver:3,pver:1,pub:"public",chap:0});
+const fresh = () => ({tab:"dash",files:[],piped:false,picks:["1-0","1-1","0-2"],chan:"face",cell:null,qseed:0,played:0,dec:{},target:"ssis",consent:Object.fromEntries(TARGETS.map(t=>[t.id,t.def])),log:[],inb:{},sug:{},ver:3,pver:1,pub:"public",chap:0,pv:{}});
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) { S = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
@@ -673,15 +722,44 @@ R.bank = () => {
 $("#sug").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(!b) return; S.sug[b.dataset.s] = b.dataset.a; if (b.dataset.a==="ok") S.ver++; save(); R.bank(); toast(b.dataset.a==="ok"?"질문뱅크 v1."+S.ver+"로 업데이트":"보류했습니다"); });
 
 /* memoir */
+const SENT = CHAP.map((c,ci) => c.p.map((para,pi) => {
+  const out = []; let k = 0;
+  para.split(/(\[\[.+?\]\])/).filter(Boolean).forEach(seg => {
+    const priv = seg.startsWith("[[");
+    seg.replace(/^\[\[|\]\]$/g,"").split(/(?<=[.!?])\s+/).filter(x=>x.trim()).forEach(t => out.push({id:`${ci}-${pi}-${k++}`, t, d:priv}));
+  });
+  return out;
+}));
+const isPv = x => (x.id in S.pv) ? S.pv[x.id] : x.d;
+const pageHTML = (ci, mode) => {
+  const c = CHAP[ci]; let hidden = 0;
+  const body = SENT[ci].map(par => {
+    const vis = par.filter(x => mode==="priv" || !isPv(x));
+    hidden += par.length - vis.length;
+    if (!vis.length) return "";
+    return `<p>${vis.map(x => `<span class="ps ${isPv(x)?'pv':''}" data-s="${x.id}" ${mode==="priv"?`role="button" tabindex="0" title="${isPv(x)?'눌러서 공개로':'눌러서 비공개로'}"`:''}>${esc(x.t)}</span>`).join(" ")}</p>`;
+  }).join("");
+  const rib = mode==="pub"
+    ? `<div class="ribbon r-pub"><b>👪 가족 공개본</b><span>가족방에 공유되는 책</span><span class="who">열람: 본인 · 딸 · 손녀</span></div>`
+    : `<div class="ribbon r-priv"><b>🔒 본인 보관본</b><span>모든 이야기가 담긴 원본</span><span class="who">열람: 본인 · 담당 작가</span></div>`;
+  return `<div>${rib}<article class="page ${mode}"><h2>${esc(c.t)}</h2><div class="ep">${esc(c.e)}</div>${c.gap?`<p class="gap">${esc(c.gap)}</p>`:""}${body}
+    ${mode==="pub" ? (hidden?`<span class="omit">진행자 화면에만 표시 · 이 장에서 본인이 비공개로 정한 문장 ${hidden}개가 빠졌습니다. 가족에게는 빠진 흔적이 보이지 않습니다.</span>`:`<span class="omit">이 장은 보관본과 공개본이 같습니다.</span>`)
+      : `<p class="muted" style="font-family:'Pretendard','Noto Sans KR',sans-serif;margin:18px 0 0">🔒 표시 문장은 공개본에서 빠집니다. 문장을 누르면 공개·비공개를 바꿀 수 있습니다 — 어르신 본인 확인 후에만 바꾸세요.</p>`}</article></div>`;
+};
 R.memoir = () => {
   $$("#pub .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v===S.pub));
-  $("#toc").innerHTML = CHAP.map((c,i) => `<button data-c="${i}" aria-pressed="${S.chap===i}"><b>${i+1}장</b> ${esc(c.t)}<br><span class="muted">${esc(c.e)}</span></button>`).join("");
-  const c = CHAP[S.chap];
-  const para = p => esc(p).replace(/\[\[(.+?)\]\]/g, (_,s) => S.pub==="public" ? `<span class="hid" title="본인 보관본에만 표시">${s}</span>` : `<u style="text-decoration-color:#d9a56b">${s}</u>`);
-  $("#page").innerHTML = `<h2>${esc(c.t)}</h2><div class="ep">${esc(c.e)}</div>${c.p.map(p=>`<p>${para(p)}</p>`).join("")}<p class="muted" style="font-family:inherit;margin-top:24px">${S.pub==="public"?"가족 공개본 — 본인이 비공개로 정한 문장은 가려집니다.":"본인 보관본 — 밑줄은 가족 공개본에서 가려지는 문장입니다."} · 전문작가 감수 전 초안</p>`;
+  const all = SENT.flat(2), pv = all.filter(isPv).length, chars = all.reduce((n,x)=>n+x.t.length,0);
+  $("#mstat").innerHTML = [["6장 · 약 "+Math.round(chars/1000*10)/10+"천 자","보관본 분량"],[all.length-pv+"문장","가족 공개본"],[pv+"문장","본인만 보관 🔒"],["2027-01-20","본인 공개 범위 확인"]].map(([v,l])=>`<div class="card stat"><div class="v" style="font-size:21px">${v}</div><div class="l">${l}</div></div>`).join("");
+  $("#toc").innerHTML = CHAP.map((c,i) => { const n = SENT[i].flat().filter(isPv).length; return `<button data-c="${i}" aria-pressed="${S.chap===i}">${n?`<span class="lk">🔒 ${n}</span>`:''}<b>${i+1}장</b> ${esc(c.t)}<br><span class="muted">${esc(c.e.split(" · ")[0])}</span></button>`; }).join("")
+    + `<div class="legend"><span style="--c:#bfe3cf">공개본</span><span style="--c:#f3d9a8">비공개 문장</span></div>`;
+  const v = S.pub;
+  $("#page").innerHTML = v==="compare" ? `<div class="cmp">${pageHTML(S.chap,"pub")}${pageHTML(S.chap,"priv")}</div>` : pageHTML(S.chap, v==="public"?"pub":"priv");
 };
 $("#toc").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if(!b) return; S.chap = +b.dataset.c; save(); R.memoir(); });
 $("#pub").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; S.pub = b.dataset.v; save(); R.memoir(); });
+const togglePv = el => { const id = el.dataset.s, x = SENT.flat(2).find(y=>y.id===id); S.pv[id] = !isPv(x); save(); R.memoir(); toast(S.pv[id]?"비공개로 바꿨습니다 · 공개본에서 빠집니다":"공개로 바꿨습니다 · 가족 공개본에 들어갑니다"); };
+$("#page").addEventListener("click", e => { const el = e.target.closest(".page.priv .ps"); if (el) togglePv(el); });
+$("#page").addEventListener("keydown", e => { const el = e.target.closest(".page.priv .ps"); if (el && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); togglePv(el); } });
 
 /* reset & boot */
 $("#reset").onclick = () => { clearInterval(timer); timer=null; S = fresh(); save(); go("dash"); toast("데모를 처음 상태로 되돌렸습니다"); };
